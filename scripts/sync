@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+# Link agent-kit into every coding agent's global config.
+#
+#   scripts/sync          create or repair links (default)
+#   scripts/sync status   show each link without changing anything
+#   scripts/sync unlink   remove links that point into this kit
+#
+# Existing files that are not links into the kit are moved to <name>.bak-<timestamp>.
+set -euo pipefail
+
+KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+STAMP="$(date +%Y%m%d-%H%M%S)"
+MODE="${1:-link}"
+
+# target|source pairs for global instruction files.
+INSTRUCTION_LINKS="
+$HOME/.codex/AGENTS.md|$KIT/AGENTS.md
+$HOME/.claude/CLAUDE.md|$KIT/AGENTS.md
+$HOME/.copilot/copilot-instructions.md|$KIT/AGENTS.md
+"
+
+# Skill roots. ~/.agents/skills serves Cursor, Codex, and Copilot; Claude Code reads only its own.
+SKILL_ROOTS="
+$HOME/.agents/skills
+$HOME/.claude/skills
+"
+
+points_into_kit() {
+  [ -L "$1" ] && case "$(readlink "$1")" in "$KIT"/*) return 0 ;; esac
+  return 1
+}
+
+link_one() {
+  local target="$1" source="$2"
+  if [ -L "$target" ] && [ "$(readlink "$target")" = "$source" ]; then
+    echo "ok       $target"
+    return
+  fi
+  mkdir -p "$(dirname "$target")"
+  if [ -e "$target" ] || [ -L "$target" ]; then
+    if points_into_kit "$target"; then
+      rm "$target"
+    else
+      mv "$target" "$target.bak-$STAMP"
+      echo "backup   $target -> $target.bak-$STAMP"
+    fi
+  fi
+  ln -s "$source" "$target"
+  echo "linked   $target -> $source"
+}
+
+status_one() {
+  local target="$1" source="$2"
+  if [ -L "$target" ] && [ "$(readlink "$target")" = "$source" ]; then
+    echo "ok       $target"
+  elif [ -e "$target" ] || [ -L "$target" ]; then
+    echo "differs  $target (not linked to the kit)"
+  else
+    echo "missing  $target"
+  fi
+}
+
+prune_dangling() {
+  local root="$1" entry
+  [ -d "$root" ] || return 0
+  for entry in "$root"/*; do
+    if points_into_kit "$entry" && [ ! -e "$entry" ]; then
+      rm "$entry"
+      echo "pruned   $entry (skill no longer in kit)"
+    fi
+  done
+}
+
+for_each_link() {
+  local fn="$1" pair root skill
+  for pair in $INSTRUCTION_LINKS; do
+    "$fn" "${pair%%|*}" "${pair#*|}"
+  done
+  for root in $SKILL_ROOTS; do
+    for skill in "$KIT"/skills/*/; do
+      skill="${skill%/}"
+      [ -f "$skill/SKILL.md" ] || continue
+      "$fn" "$root/$(basename "$skill")" "$skill"
+    done
+  done
+}
+
+unlink_one() {
+  local target="$1"
+  if points_into_kit "$target"; then
+    rm "$target"
+    echo "removed  $target"
+  fi
+}
+
+case "$MODE" in
+  link)
+    for root in $SKILL_ROOTS; do prune_dangling "$root"; done
+    for_each_link link_one
+    echo
+    echo "Cursor has no file for global instructions. Paste AGENTS.md into"
+    echo "Cursor Settings > Rules > User Rules once, and again when it changes."
+    ;;
+  status) for_each_link status_one ;;
+  unlink) for_each_link unlink_one ;;
+  *) echo "usage: $0 [link|status|unlink]" >&2; exit 2 ;;
+esac
