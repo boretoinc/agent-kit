@@ -6,6 +6,11 @@
 #   scripts/sync unlink   remove links that point into this kit
 #
 # Existing files that are not links into the kit are moved to <name>.bak-<timestamp>.
+#
+# Skill roots (same folders, multiple discovery paths):
+#   ~/.agents/skills  — Codex, Copilot, and local Grok Build / Cursor
+#   ~/.cursor/skills  — Grok Build Cloud Agents sync (Sync Skills for Cloud Agents)
+#   ~/.claude/skills  — Claude Code (Grok Build also reads this for compatibility)
 set -euo pipefail
 
 KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
@@ -23,9 +28,9 @@ $HOME/.claude/hooks/guard-secrets.py|$KIT/claude/hooks/guard-secrets.py
 
 CLAUDE_AGENTS_DIR="$HOME/.claude/agents"
 
-# Skill roots. ~/.agents/skills serves Cursor, Codex, and Copilot; Claude Code reads only its own.
 SKILL_ROOTS="
 $HOME/.agents/skills
+$HOME/.cursor/skills
 $HOME/.claude/skills
 "
 
@@ -106,8 +111,11 @@ case "$MODE" in
     for root in $SKILL_ROOTS "$CLAUDE_AGENTS_DIR"; do prune_dangling "$root"; done
     for_each_link link_one
     echo
-    echo "Cursor has no file for global instructions. Paste AGENTS.md into"
-    echo "Cursor Settings > Rules > User Rules once, and again when it changes."
+    echo "Account layer (follows your Grok Build login on every device):"
+    echo "  Paste AGENTS.md into Customize → Rules → User Rules if it changed."
+    echo "  Optional: enable Sync Skills for Cloud Agents so ~/.cursor/skills"
+    echo "  reach Cloud Agents you start."
+    echo "Git layer (every Mac/Linux machine): clone this repo, run scripts/sync."
     ;;
   status) for_each_link status_one ;;
   unlink) for_each_link unlink_one ;;

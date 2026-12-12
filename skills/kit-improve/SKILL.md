@@ -33,5 +33,6 @@ Prefer extending an existing skill to creating a new one. A new skill needs a fo
 
 1. Show the user the proposed diff and the reason before editing.
 2. Edit files under `~/code/agent-kit` (never through the linked copies in `~/.agents`, `~/.claude`, and so on).
-3. Run `~/code/agent-kit/scripts/sync` if you added or removed a skill. Remind the user to update Cursor User Rules if `AGENTS.md` changed.
-4. Commit only if the user asks, with a message describing what was learned and where it came from.
+3. Run `scripts/sync` from the kit root if you added or removed a skill (links `~/.agents/skills`, `~/.cursor/skills`, and `~/.claude/skills`).
+4. If `AGENTS.md` changed, remind the user to paste it into Grok Build → Customize → Rules → User Rules (see `USER_RULES.md`).
+5. Commit only if the user asks, with a message describing what was learned and where it came from.
