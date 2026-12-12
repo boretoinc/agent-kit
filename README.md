@@ -6,7 +6,7 @@ Portability is **account layer + git layer**, not arch/binaries:
 
 | Layer | What | How it follows you |
 | --- | --- | --- |
-| Account | Always-on User Rules | Paste `AGENTS.md` into Grok Build → Customize → Rules → User Rules (syncs with your login) |
+| Account | Always-on User Rules | Paste `AGENTS.md` into User Rules (⌘⇧P → Cursor Settings → Rules; syncs with your login). See `USER_RULES.md` |
 | Git | Skills, Claude settings/hooks/subagents, prompts, templates | Clone this repo on each Mac/Linux machine and run `scripts/sync` |
 | Cloud Agents (optional) | Same personal skills on hosted agents | Enable **Sync Skills for Cloud Agents** after `scripts/sync` has linked `~/.cursor/skills/` |
 
@@ -21,8 +21,8 @@ scripts/sync status    # every line should be "ok"
 
 Then once per Grok Build account (not per machine, if User Rules already match):
 
-1. Open **Customize → Rules → User Rules** and paste the contents of `AGENTS.md` (see `USER_RULES.md`).
-2. If you use Cloud Agents: enable **Sync Skills for Cloud Agents** under Agents → Context and Tools.
+1. Paste `AGENTS.md` into **User Rules** — ⌘⇧P → **Cursor Settings** → **Rules** (see `USER_RULES.md`; “Customize” is an Agents Window sidebar panel, not a top menu).
+2. If you use Cloud Agents: enable **Sync Skills for Cloud Agents** (Agents → Context and Tools, or Skills in Customize).
 
 Clone path can be anywhere; `scripts/sync` resolves the kit from its own location. Prefer the same path on each machine only for muscle memory.
 

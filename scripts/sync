@@ -112,7 +112,8 @@ case "$MODE" in
     for_each_link link_one
     echo
     echo "Account layer (follows your Grok Build login on every device):"
-    echo "  Paste AGENTS.md into Customize → Rules → User Rules if it changed."
+    echo "  Paste AGENTS.md into User Rules if it changed:"
+    echo "  Cmd+Shift+P → Cursor Settings → Rules (see USER_RULES.md)."
     echo "  Optional: enable Sync Skills for Cloud Agents so ~/.cursor/skills"
     echo "  reach Cloud Agents you start."
     echo "Git layer (every Mac/Linux machine): clone this repo, run scripts/sync."
