@@ -12,12 +12,16 @@ KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 MODE="${1:-link}"
 
-# target|source pairs for global instruction files.
-INSTRUCTION_LINKS="
+# target|source pairs for single files.
+FILE_LINKS="
 $HOME/.codex/AGENTS.md|$KIT/AGENTS.md
-$HOME/.claude/CLAUDE.md|$KIT/AGENTS.md
 $HOME/.copilot/copilot-instructions.md|$KIT/AGENTS.md
+$HOME/.claude/CLAUDE.md|$KIT/claude/CLAUDE.md
+$HOME/.claude/settings.json|$KIT/claude/settings.json
+$HOME/.claude/hooks/guard-secrets.py|$KIT/claude/hooks/guard-secrets.py
 "
+
+CLAUDE_AGENTS_DIR="$HOME/.claude/agents"
 
 # Skill roots. ~/.agents/skills serves Cursor, Codex, and Copilot; Claude Code reads only its own.
 SKILL_ROOTS="
@@ -72,9 +76,13 @@ prune_dangling() {
 }
 
 for_each_link() {
-  local fn="$1" pair root skill
-  for pair in $INSTRUCTION_LINKS; do
+  local fn="$1" pair root skill agent
+  for pair in $FILE_LINKS; do
     "$fn" "${pair%%|*}" "${pair#*|}"
+  done
+  for agent in "$KIT"/claude/agents/*.md; do
+    [ -f "$agent" ] || continue
+    "$fn" "$CLAUDE_AGENTS_DIR/$(basename "$agent")" "$agent"
   done
   for root in $SKILL_ROOTS; do
     for skill in "$KIT"/skills/*/; do
@@ -95,7 +103,7 @@ unlink_one() {
 
 case "$MODE" in
   link)
-    for root in $SKILL_ROOTS; do prune_dangling "$root"; done
+    for root in $SKILL_ROOTS "$CLAUDE_AGENTS_DIR"; do prune_dangling "$root"; done
     for_each_link link_one
     echo
     echo "Cursor has no file for global instructions. Paste AGENTS.md into"
